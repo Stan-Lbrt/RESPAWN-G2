@@ -16,13 +16,37 @@ Projet interdisciplinaire BAC2, 2026-2027.
 ```
 public/     seul dossier accessible depuis le navigateur
 config/     configuration (config.php n'est pas versionné)
+sql/        création de la base et données de départ
 ```
+
+## Base de données
+
+La base `respawn` compte 20 tables :
+
+- organisation interne : `departement`, `fonction`, `employe`, `type_materiel`, `materiel`
+- partenaires : `groupe_partenaire`, `membre_groupe`
+- comptes : `role`, `compte`
+- logiciel embarqué : `version_logiciel`, `autorisation_version`
+- kits : `kit`, `accessoire`, `composition_kit`
+- prêts : `pret`, `controle_retour`
+- signalements : `signalement`, `suivi_signalement`
+- documents : `document`, `acces_document`
+
+`sql/02_donnees.sql` remplit les départements, fonctions, employés, types de matériel, matériel et rôles.
+
+Attention : `sql/01_schema.sql` supprime puis recrée la base. Ne pas le relancer sur une base dont on veut garder les données.
 
 ## Installation en local
 
-1. Copier `config/config.exemple.php` en `config/config.php` et l'adapter.
-2. Lancer le serveur de développement depuis le dossier `application` :
+1. Créer la base en exécutant `sql/01_schema.sql` puis `sql/02_donnees.sql`,
+   avec phpMyAdmin (onglet Importer) ou en ligne de commande depuis le dossier `application` :
+   ```
+   mysql -u root -p < sql/01_schema.sql
+   mysql -u root -p < sql/02_donnees.sql
+   ```
+2. Copier `config/config.exemple.php` en `config/config.php` et l'adapter.
+3. Lancer le serveur de développement depuis le dossier `application` :
    ```
    php -S localhost:8080 -t public
    ```
-3. Ouvrir http://localhost:8080
+4. Ouvrir http://localhost:8080
