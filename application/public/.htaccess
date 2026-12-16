@@ -1,0 +1,4 @@
+# Apache : toutes les URL qui ne sont pas des fichiers passent par index.php
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

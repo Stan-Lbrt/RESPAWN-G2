@@ -1,9 +1,14 @@
 <?php
 declare(strict_types=1);
 
+// Serveur intégré de PHP (php -S) : laisser passer les fichiers qui existent (CSS…)
+if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH))) {
+    return false;
+}
+
 define('RACINE', dirname(__DIR__));
 
-// Respawn\Core\Database -> src/Core/Database.php
+// Respawn\Core\Router -> src/Core/Router.php
 spl_autoload_register(function (string $classe): void {
     $prefixe = 'Respawn\\';
     if (str_starts_with($classe, $prefixe)) {
@@ -13,8 +18,11 @@ spl_autoload_register(function (string $classe): void {
         }
     }
 });
+require RACINE . '/src/helpers.php';
 
+use Respawn\Controleurs\TableauDeBordController;
 use Respawn\Core\Database;
+use Respawn\Core\Router;
 
 $fichierConfig = RACINE . '/config/config.php';
 if (!is_file($fichierConfig)) {
@@ -23,24 +31,14 @@ if (!is_file($fichierConfig)) {
 $config = require $fichierConfig;
 Database::configurer($config['db']);
 
+$router = new Router(fn (string $classe) => new $classe());
+
+$router->get('/', [TableauDeBordController::class, 'index']);
+
 try {
-    $pdo = Database::get();
-    $version = $pdo->query('SELECT VERSION()')->fetchColumn();
-    $nbEmployes = $pdo->query('SELECT COUNT(*) FROM employe')->fetchColumn();
-    $message = "Connexion réussie (serveur $version) : $nbEmployes employés dans la base.";
+    $router->dispatch($_SERVER['REQUEST_METHOD'], parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 } catch (PDOException $e) {
-    $message = 'Connexion impossible : ' . $e->getMessage();
+    error_log($e->getMessage());
+    http_response_code(500);
+    exit('Base de données inaccessible : vérifier config/config.php.');
 }
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <title>Respawn</title>
-</head>
-<body>
-    <h1>Respawn</h1>
-    <p>Le serveur fonctionne. Version de PHP : <?= PHP_VERSION ?></p>
-    <p><?= htmlspecialchars($message) ?></p>
-</body>
-</html>

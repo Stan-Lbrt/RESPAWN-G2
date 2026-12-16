@@ -1,0 +1,13 @@
+:root { --bleu: #2f5597; --fond: #f5f7fb; --bord: #d9dee8; --texte: #1f2933; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fond); color: var(--texte); }
+.entete { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: var(--bleu); color: #fff; }
+.entete a { color: #fff; text-decoration: none; }
+.logo { font-weight: 700; font-size: 1.2rem; }
+nav { display: flex; gap: 16px; flex: 1; }
+main { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
+h1 { margin-top: 0; }
+.carte { background: #fff; border: 1px solid var(--bord); border-radius: 8px; padding: 20px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.stat { display: flex; flex-direction: column; gap: 4px; }
+.stat .valeur { font-size: 2rem; font-weight: 700; color: var(--bleu); }

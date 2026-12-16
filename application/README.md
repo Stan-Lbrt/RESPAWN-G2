@@ -14,10 +14,15 @@ Projet interdisciplinaire BAC2, 2026-2027.
 ## Structure
 
 ```
-public/     seul dossier accessible depuis le navigateur
+public/     seul dossier accessible : index.php (point d'entrée), CSS
 config/     configuration (config.php n'est pas versionné)
+src/        classes PHP (namespace Respawn\, chargées automatiquement)
+vues/       gabarits HTML
 sql/        création de la base et données de départ
 ```
+
+Toutes les URL passent par `public/index.php`, qui appelle le bon contrôleur grâce au routeur
+(`src/Core/Router.php`). Avec Apache, `public/.htaccess` redirige les URL vers `index.php`.
 
 ## Base de données
 
@@ -47,6 +52,6 @@ Attention : `sql/01_schema.sql` supprime puis recrée la base. Ne pas le relance
 2. Copier `config/config.exemple.php` en `config/config.php` et l'adapter.
 3. Lancer le serveur de développement depuis le dossier `application` :
    ```
-   php -S localhost:8080 -t public
+   php -S localhost:8080 -t public public/index.php
    ```
 4. Ouvrir http://localhost:8080
