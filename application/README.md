@@ -38,16 +38,19 @@ La base `respawn` compte 20 tables :
 - documents : `document`, `acces_document`
 
 `sql/02_donnees.sql` remplit les départements, fonctions, employés, types de matériel, matériel et rôles.
+`sql/04_donnees_test.sql` ajoute des données de test (groupes partenaires, versions, kits, prêts, comptes) :
+uniquement pour le développement, pas sur le serveur en service.
 
 Attention : `sql/01_schema.sql` supprime puis recrée la base. Ne pas le relancer sur une base dont on veut garder les données.
 
 ## Installation en local
 
-1. Créer la base en exécutant `sql/01_schema.sql` puis `sql/02_donnees.sql`,
+1. Créer la base en exécutant `sql/01_schema.sql`, `sql/02_donnees.sql` puis `sql/04_donnees_test.sql`,
    avec phpMyAdmin (onglet Importer) ou en ligne de commande depuis le dossier `application` :
    ```
    mysql -u root -p < sql/01_schema.sql
    mysql -u root -p < sql/02_donnees.sql
+   mysql -u root -p < sql/04_donnees_test.sql
    ```
 2. Copier `config/config.exemple.php` en `config/config.php` et l'adapter.
 3. Lancer le serveur de développement depuis le dossier `application` :

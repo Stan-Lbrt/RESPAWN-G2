@@ -4,18 +4,19 @@ declare(strict_types=1);
 namespace Respawn\Controleurs;
 
 use Respawn\Core\Controller;
-use Respawn\Core\Database;
+use Respawn\Modeles\StatutKit;
+use Respawn\Repositories\KitRepository;
 
 final class TableauDeBordController extends Controller
 {
     public function index(): void
     {
-        $pdo = Database::get();
+        $kits = new KitRepository();
         $this->render('tableau_de_bord', [
             'stats' => [
-                'Employés'  => (int) $pdo->query('SELECT COUNT(*) FROM employe')->fetchColumn(),
-                'Matériels' => (int) $pdo->query('SELECT COUNT(*) FROM materiel')->fetchColumn(),
-                'Kits'      => (int) $pdo->query('SELECT COUNT(*) FROM kit')->fetchColumn(),
+                'Kits disponibles' => $kits->compterParStatut(StatutKit::Disponible),
+                'Kits prêtés'      => $kits->compterParStatut(StatutKit::Prete),
+                'Kits en contrôle' => $kits->compterParStatut(StatutKit::EnControle),
             ],
         ]);
     }

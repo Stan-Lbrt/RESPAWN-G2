@@ -11,3 +11,10 @@ h1 { margin-top: 0; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
 .stat { display: flex; flex-direction: column; gap: 4px; }
 .stat .valeur { font-size: 2rem; font-weight: 700; color: var(--bleu); }
+table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 24px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bord); }
+th { background: #eef2f8; font-weight: 600; }
+.statut { padding: 2px 8px; border-radius: 10px; font-size: .85rem; background: #eef2f8; }
+.statut-disponible { background: #e7f6ec; color: #1a7f37; }
+.statut-prete { background: #e8eefb; color: var(--bleu); }
+.statut-en_controle, .statut-en_reparation { background: #fff4e5; color: #b54708; }

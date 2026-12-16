@@ -20,6 +20,7 @@ spl_autoload_register(function (string $classe): void {
 });
 require RACINE . '/src/helpers.php';
 
+use Respawn\Controleurs\KitController;
 use Respawn\Controleurs\TableauDeBordController;
 use Respawn\Core\Database;
 use Respawn\Core\Router;
@@ -34,6 +35,9 @@ Database::configurer($config['db']);
 $router = new Router(fn (string $classe) => new $classe());
 
 $router->get('/', [TableauDeBordController::class, 'index']);
+
+$router->get('/kits', [KitController::class, 'liste']);
+$router->get('/kits/{id}', [KitController::class, 'detail']);
 
 try {
     $router->dispatch($_SERVER['REQUEST_METHOD'], parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));

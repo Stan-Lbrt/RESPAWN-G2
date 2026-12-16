@@ -11,6 +11,7 @@
     <a class="logo" href="/">Respawn</a>
     <nav>
         <a href="/">Tableau de bord</a>
+        <a href="/kits">Kits</a>
     </nav>
 </header>
 <main>
