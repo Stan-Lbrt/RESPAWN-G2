@@ -20,12 +20,35 @@ final class KitRepository extends Repository
         return array_map($this->hydrater(...), $lignes);
     }
 
+    /** @return Kit[] */
+    public function disponibles(): array
+    {
+        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE k.statut = ? ORDER BY k.id_kit');
+        $stmt->execute([StatutKit::Disponible->value]);
+        return array_map($this->hydrater(...), $stmt->fetchAll());
+    }
+
     public function trouver(string $id): ?Kit
     {
         $stmt = $this->pdo->prepare(self::SELECT . ' WHERE k.id_kit = ?');
         $stmt->execute([$id]);
         $ligne = $stmt->fetch();
         return $ligne ? $this->hydrater($ligne) : null;
+    }
+
+    /** Lit le kit en le verrouillant jusqu'à la fin de la transaction. */
+    public function verrouiller(string $id): ?Kit
+    {
+        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE k.id_kit = ? FOR UPDATE');
+        $stmt->execute([$id]);
+        $ligne = $stmt->fetch();
+        return $ligne ? $this->hydrater($ligne) : null;
+    }
+
+    public function changerStatut(string $id, StatutKit $statut): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE kit SET statut = ? WHERE id_kit = ?');
+        $stmt->execute([$statut->value, $id]);
     }
 
     /** Accessoires attendus dans le kit. */

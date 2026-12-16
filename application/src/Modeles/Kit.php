@@ -21,4 +21,10 @@ final class Kit
     {
         return $this->statut === StatutKit::Disponible;
     }
+
+    /** Kit bloqué après un retour incomplet ou défectueux, ou parti en réparation. */
+    public function attendRemiseEnService(): bool
+    {
+        return $this->statut === StatutKit::EnControle || $this->statut === StatutKit::EnReparation;
+    }
 }

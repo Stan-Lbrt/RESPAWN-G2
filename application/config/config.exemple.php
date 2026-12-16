@@ -6,4 +6,9 @@ return [
         'user' => 'root',
         'mdp'  => '',
     ],
+    'ldap' => [
+        'actif'   => false,
+        'serveur' => 'ldaps://srv-ad.respawn.local',
+        'domaine' => 'respawn.local',
+    ],
 ];
