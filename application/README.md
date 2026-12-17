@@ -1,7 +1,8 @@
 # Respawn
 
 Application web de gestion des kits pédagogiques (petites voitures avec un Raspberry Pi) :
-prêts aux groupes partenaires, contrôle des accessoires au retour, signalements de bugs.
+prêts aux groupes partenaires, contrôle des accessoires au retour, signalements de bugs et leur suivi,
+versions du logiciel autorisées par groupe, documents avec droits par rôle, gestion des comptes.
 
 Projet interdisciplinaire BAC2, 2026-2027.
 
@@ -14,16 +15,17 @@ Projet interdisciplinaire BAC2, 2026-2027.
 ## Structure
 
 ```
-public/     seul dossier accessible : index.php (point d'entrée), CSS
+public/     seul dossier accessible : index.php (point d'entrée), CSS (style.css et le thème noel.css)
 config/     configuration (config.php n'est pas versionné)
 src/        classes PHP (namespace Respawn\, chargées automatiquement)
   Core/          routeur, contrôleur de base, connexion à la base, jeton CSRF
   Auth/          connexion des utilisateurs
   Controleurs/   un contrôleur par groupe d'écrans
-  Services/      règles des prêts, des retours et de la remise en service
+  Services/      règles métier : prêts, retours, remise en service, versions, signalements, documents, comptes
   Repositories/  requêtes SQL
-  Modeles/       objets et listes de valeurs (Kit, Pret, Compte, StatutKit...)
+  Modeles/       objets et listes de valeurs (Kit, Pret, Compte, Version, Signalement, StatutKit...)
 vues/       gabarits HTML
+stockage/   fichiers des documents déposés (hors du dossier public, non versionnés)
 sql/        création de la base et données de départ
 outils/     script de création des comptes
 ```
@@ -31,19 +33,44 @@ outils/     script de création des comptes
 Toutes les URL passent par `public/index.php`, qui appelle le bon contrôleur grâce au routeur
 (`src/Core/Router.php`). Avec Apache, `public/.htaccess` redirige les URL vers `index.php`.
 
+## Rôles
+
+| Rôle | Ce qu'il peut faire |
+| --- | --- |
+| accueil | sortir un kit, enregistrer son retour, remettre un kit en service |
+| developpeur | créer les versions, changer leur statut, les autoriser pour un groupe, installer une version sur un kit, suivre les signalements |
+| testeur | installer une version sur un kit, suivre les signalements |
+| coordination | consulter les kits, les prêts, les signalements et les versions |
+| administrateur | tout ce qui précède, plus la gestion des comptes |
+| partenaire | voir les prêts, les versions autorisées et les documents de son groupe, signaler un problème et suivre la réponse |
+
+Tout le personnel peut déposer un document et choisir les rôles qui pourront le lire.
+
 ## Écrans
 
 | Écran | URL | Accès |
 | --- | --- | --- |
 | Connexion | `/connexion` | tous |
-| Tableau de bord | `/` | tous |
+| Tableau de bord | `/` | tous (contenu selon le rôle) |
 | Liste et détail des kits | `/kits`, `/kits/{id}` | personnel |
 | Remise en service d'un kit | `/kits/{id}` | accueil, administrateur |
+| Installer une version sur un kit | `/kits/{id}` | développeur, testeur, administrateur |
 | Prêts en cours et rendus | `/prets` | tous (un partenaire ne voit que ceux de son groupe) |
 | Nouveau prêt | `/prets/nouveau` | accueil, administrateur |
 | Retour d'un kit avec contrôle des accessoires | `/prets/{id}/retour` | accueil, administrateur |
+| Signalements et suivi | `/signalements`, `/signalements/{id}` | tous (un partenaire ne voit que ceux de son groupe, sans les commentaires internes) |
+| Nouveau signalement | `/signalements/nouveau` | tous |
+| Faire avancer un signalement | `/signalements/{id}` | développeur, testeur, administrateur |
+| Versions et autorisations | `/versions` | tous (un partenaire ne voit que les versions autorisées pour son groupe) ; modification : développeur, administrateur |
+| Documents | `/documents` | tous, selon les droits du document |
+| Comptes | `/comptes` | administrateur |
 
-Pas encore faits : signalements, documents, versions autorisées, gestion des comptes.
+Règles importantes :
+- un kit n'est prêté que si la version installée est autorisée pour le groupe ;
+- une version interne ou retirée ne peut pas être autorisée pour un groupe ;
+- un signalement garde la version réellement jouée ; si elle diffère de celle du prêt, l'écran le signale ;
+- un administrateur ne peut pas modifier son propre rôle ni désactiver son compte.
+
 La connexion avec Active Directory est prévue (`LdapAuthenticator`) mais désactivée dans la configuration.
 
 ## Base de données
@@ -92,3 +119,20 @@ Attention : `sql/01_schema.sql` supprime puis recrée la base. Ne pas le relance
    - `sami.laurent@petitscodeurs.test` : partenaire
 
 Sans les données de test, `php outils/creer_comptes.php` crée les comptes des employés avec un mot de passe provisoire à choisir.
+
+## Dépôt de documents sur le serveur
+
+Les fichiers envoyés sont rangés dans `stockage/documents`, en dehors du dossier `public` :
+on ne peut les télécharger qu'en passant par l'application, qui vérifie les droits.
+Sur le serveur (AlmaLinux), Apache doit pouvoir écrire dans ce dossier :
+```
+sudo chown apache:apache /var/www/respawn/stockage/documents
+sudo semanage fcontext -a -t httpd_sys_rw_content_t "/var/www/respawn/stockage/documents(/.*)?"
+sudo restorecon -Rv /var/www/respawn/stockage/documents
+```
+La taille maximale est de 10 Mo : vérifier aussi `upload_max_filesize` et `post_max_size` dans `php.ini`.
+
+## Thème de Noël
+
+`public/css/noel.css` ajoute les couleurs de Noël, la guirlande et la neige, sans image ni police externe.
+Pour revenir au thème normal, retirer la ligne `noel.css` dans `vues/layout.php`.

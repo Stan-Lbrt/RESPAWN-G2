@@ -51,6 +51,12 @@ final class KitRepository extends Repository
         $stmt->execute([$statut->value, $id]);
     }
 
+    public function installerVersion(string $id, int $idVersion): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE kit SET id_version_installee = ? WHERE id_kit = ?');
+        $stmt->execute([$idVersion, $id]);
+    }
+
     /** Accessoires attendus dans le kit. */
     public function composition(string $idKit): array
     {

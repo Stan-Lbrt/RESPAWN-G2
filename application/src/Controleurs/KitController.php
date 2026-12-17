@@ -8,7 +8,9 @@ use Respawn\Core\Controller;
 use Respawn\Modeles\Roles;
 use Respawn\Repositories\KitRepository;
 use Respawn\Repositories\PretRepository;
+use Respawn\Repositories\VersionRepository;
 use Respawn\Services\KitService;
+use Respawn\Services\VersionService;
 
 final class KitController extends Controller
 {
@@ -36,6 +38,7 @@ final class KitController extends Controller
             'prets'        => $prets->parKit($id),
             'dernierRendu' => $dernierRendu,
             'problemes'    => $dernierRendu !== null ? $prets->problemesControle($dernierRendu->id) : [],
+            'versions'     => (new VersionRepository())->toutes(),
         ]);
     }
 
@@ -55,6 +58,20 @@ final class KitController extends Controller
                 $message .= ' Aucune version n\'est installée : il faudra en installer une avant de le prêter.';
             }
             $this->flash('succes', $message);
+        } catch (DomainException $e) {
+            $this->flash('erreur', $e->getMessage());
+        }
+        $this->redirect('/kits/' . rawurlencode($id));
+    }
+
+    /** Un développeur ou un testeur installe une autre version sur un kit qui n'est pas en prêt. */
+    public function installerVersion(string $id): void
+    {
+        $this->exigerRole(...Roles::SUIVI);
+        $this->verifierCsrf();
+        try {
+            (new VersionService())->installerSurKit($id, (int) ($_POST['id_version'] ?? 0));
+            $this->flash('succes', "Version installée sur le kit $id.");
         } catch (DomainException $e) {
             $this->flash('erreur', $e->getMessage());
         }

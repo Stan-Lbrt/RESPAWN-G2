@@ -32,6 +32,41 @@ final class CompteRepository extends Repository
         return $ligne ? $this->hydrater($ligne) : null;
     }
 
+    /** Tous les comptes, pour l'écran d'administration. @return Compte[] */
+    public function tous(): array
+    {
+        $lignes = $this->pdo->query(self::SELECT . ' ORDER BY c.id_membre IS NOT NULL, r.libelle, nom')->fetchAll();
+        return array_map($this->hydrater(...), $lignes);
+    }
+
+    /** @return string[] libellés des rôles */
+    public function roles(): array
+    {
+        return $this->pdo->query('SELECT libelle FROM role ORDER BY id_role')->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
+    public function modifier(int $id, string $role, bool $actif): void
+    {
+        $stmt = $this->pdo->prepare('
+            UPDATE compte SET id_role = (SELECT id_role FROM role WHERE libelle = ?), actif = ? WHERE id_compte = ?');
+        $stmt->execute([$role, (int) $actif, $id]);
+    }
+
+    /** Employés actifs ayant l'un des rôles donnés (pour assigner un signalement). */
+    public function employesParRoles(array $roles): array
+    {
+        $marques = implode(', ', array_fill(0, count($roles), '?'));
+        $stmt = $this->pdo->prepare("
+            SELECT e.id_employe, CONCAT(e.prenom, ' ', e.nom) AS nom, r.libelle AS role
+            FROM compte c
+            JOIN employe e ON e.id_employe = c.id_employe
+            JOIN role r    ON r.id_role = c.id_role
+            WHERE c.actif = TRUE AND r.libelle IN ($marques)
+            ORDER BY r.libelle, e.nom");
+        $stmt->execute($roles);
+        return $stmt->fetchAll();
+    }
+
     private function hydrater(array $l): Compte
     {
         return new Compte(

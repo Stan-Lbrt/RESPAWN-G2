@@ -5,7 +5,7 @@
     <p>Aucun prêt en cours.</p>
 <?php else: ?>
     <table>
-        <thead><tr><th>N°</th><th>Kit</th><th>Groupe</th><th>Version</th><th>Sorti le</th><th>À rendre le</th><th>Remis par</th><?= $peutGerer ? '<th></th>' : '' ?></tr></thead>
+        <thead><tr><th>N°</th><th>Kit</th><th>Groupe</th><th>Version</th><th>Sorti le</th><th>À rendre le</th><th>Remis par</th><th></th></tr></thead>
         <tbody>
         <?php foreach ($enCours as $p): ?>
             <tr class="<?= $p->estEnRetard() ? 'retard' : '' ?>">
@@ -16,9 +16,13 @@
                 <td><?= dateFr($p->dateSortie) ?></td>
                 <td><?= dateFr($p->dateRetourPrevue) ?><?= $p->estEnRetard() ? ' (en retard)' : '' ?></td>
                 <td><?= e($p->remisPar) ?></td>
-                <?php if ($peutGerer): ?>
-                    <td><a href="/prets/<?= e($p->id) ?>/retour">Enregistrer le retour</a></td>
-                <?php endif; ?>
+                <td>
+                    <?php if ($peutGerer): ?>
+                        <a href="/prets/<?= e($p->id) ?>/retour">Enregistrer le retour</a>
+                    <?php else: ?>
+                        <a href="/signalements/nouveau?pret=<?= e($p->id) ?>">Signaler un problème</a>
+                    <?php endif; ?>
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>

@@ -1,6 +1,8 @@
 <?php
 use Respawn\Modeles\EtatAccessoire;
 use Respawn\Modeles\Roles;
+use Respawn\Modeles\StatutKit;
+use Respawn\Modeles\StatutVersion;
 ?>
 <h1>Kit <?= e($kit->id) ?></h1>
 <p>
@@ -10,6 +12,24 @@ use Respawn\Modeles\Roles;
 </p>
 <?php if ($kit->estDisponible() && in_array($compte->role, Roles::ACCUEIL, true)): ?>
     <p><a class="bouton" href="/prets/nouveau?kit=<?= urlencode($kit->id) ?>">Prêter ce kit</a></p>
+<?php endif; ?>
+
+<?php if (in_array($compte->role, Roles::SUIVI, true) && $kit->statut !== StatutKit::Prete): ?>
+    <form method="post" action="/kits/<?= e(rawurlencode($kit->id)) ?>/version" class="carte formulaire ligne">
+        <?= champCsrf() ?>
+        <label>Installer une version
+            <select name="id_version" required>
+                <?php foreach ($versions as $v): ?>
+                    <?php if ($v->statut !== StatutVersion::Retiree): ?>
+                        <option value="<?= e($v->id) ?>" <?= $kit->idVersionInstallee === $v->id ? 'selected' : '' ?>>
+                            <?= e($v->numero) ?> (<?= e($v->statut->libelle()) ?>)
+                        </option>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <button type="submit">Installer</button>
+    </form>
 <?php endif; ?>
 
 <?php if ($kit->attendRemiseEnService()): $peutRemettre = in_array($compte->role, Roles::ACCUEIL, true); ?>

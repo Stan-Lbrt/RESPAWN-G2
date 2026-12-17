@@ -36,3 +36,35 @@ button, .bouton { background: var(--bleu); color: #fff; border: 0; padding: 10px
 .statut-disponible { background: #e7f6ec; color: var(--vert); }
 .statut-prete { background: #e8eefb; color: var(--bleu); }
 .statut-en_controle, .statut-en_reparation { background: #fff4e5; color: var(--orange); }
+
+/* Signalements, versions, documents, comptes */
+.filtre { max-width: 260px; }
+.ligne { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 16px; }
+.ligne label { margin-bottom: 0; }
+.ligne .large { flex: 1; min-width: 220px; }
+form.en-ligne { display: inline-flex; gap: 6px; align-items: center; margin: 2px 0; }
+form.en-ligne select { width: auto; margin: 0; padding: 4px 6px; }
+button.petit { padding: 4px 10px; font-size: .85rem; }
+button.croix { background: none; color: var(--rouge); padding: 0 4px; font-size: 1rem; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.etiquette { display: inline-flex; align-items: center; gap: 2px; background: #eef2f8; border-radius: 10px; padding: 2px 4px 2px 10px; margin: 2px 4px 2px 0; font-size: .85rem; }
+.gravite { padding: 2px 8px; border-radius: 10px; font-size: .85rem; background: #eef2f8; }
+.gravite-majeure { background: #fff4e5; color: var(--orange); }
+.gravite-bloquante { background: #fdecea; color: var(--rouge); font-weight: 600; }
+.statut-nouveau, .statut-interne { background: #eef2f8; }
+.statut-en_analyse, .statut-en_correction, .statut-en_test { background: #fff4e5; color: var(--orange); }
+.statut-corrige, .statut-ferme, .statut-publiee { background: #e7f6ec; color: var(--vert); }
+.statut-rejete, .statut-retiree { background: #f2f2f2; color: #6b7280; }
+.badge-alerte { background: #fdecea; color: var(--rouge); padding: 2px 8px; border-radius: 10px; font-size: .8rem; font-weight: 600; }
+.fiche { display: grid; grid-template-columns: 180px 1fr; gap: 10px 16px; margin: 0; }
+.fiche dt { font-weight: 600; }
+.fiche dd { margin: 0; }
+.suivi { list-style: none; padding: 0; margin: 0 0 24px; border-left: 3px solid var(--bord); }
+.suivi li { padding: 8px 16px; }
+.suivi li p { margin: 4px 0 0; }
+.suivi li.interne { background: #fafafa; }
+tr.inactif td { color: #9aa5b1; }
+fieldset { border: 1px solid var(--bord); border-radius: 6px; margin: 0 0 14px; }
+legend { font-weight: 600; }
+.versions li { margin-bottom: 6px; }
+.pied { text-align: center; padding: 24px; color: #52606d; font-size: .9rem; }

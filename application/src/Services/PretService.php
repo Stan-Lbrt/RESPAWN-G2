@@ -11,11 +11,13 @@ use Respawn\Modeles\StatutKit;
 use Respawn\Repositories\GroupeRepository;
 use Respawn\Repositories\KitRepository;
 use Respawn\Repositories\PretRepository;
+use Respawn\Repositories\VersionRepository;
 use Throwable;
 
 /**
  * Règles métier des prêts (cahier des charges) :
  * - on ne prête qu'un kit disponible, avec la version installée enregistrée ;
+ * - cette version doit être autorisée pour le groupe ;
  * - au retour, chaque accessoire est contrôlé ; s'il manque ou est abîmé,
  *   le kit passe "en contrôle" au lieu de redevenir disponible.
  * Les erreurs de règle lèvent une DomainException avec un message pour l'utilisateur.
@@ -26,6 +28,7 @@ final class PretService
         private KitRepository $kits = new KitRepository(),
         private PretRepository $prets = new PretRepository(),
         private GroupeRepository $groupes = new GroupeRepository(),
+        private VersionRepository $versions = new VersionRepository(),
     ) {
     }
 
@@ -55,6 +58,10 @@ final class PretService
             }
             if ($kit->idVersionInstallee === null) {
                 throw new DomainException("Aucune version n'est installée sur le kit $idKit.");
+            }
+            if (!$this->versions->estAutorisee($idGroupe, $kit->idVersionInstallee)) {
+                throw new DomainException("La version {$kit->versionNumero} installée sur le kit $idKit n'est pas autorisée "
+                    . 'pour ce groupe. Un développeur peut l\'autoriser depuis le menu Versions.');
             }
             $idPret = $this->prets->inserer($idKit, $idGroupe, $kit->idVersionInstallee,
                                             $dateRetourPrevue, $etatDepart, $idEmploye);
