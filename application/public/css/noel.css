@@ -1,0 +1,115 @@
+/* =====================================================================
+   Thème de Noël : chargé après style.css, il remplace seulement les couleurs
+   et ajoute la neige et la guirlande. Aucune ressource externe (images en SVG intégrées).
+   Pour l'enlever : retirer la ligne noel.css dans vues/layout.php.
+   ===================================================================== */
+:root {
+    --bleu: #b3261e;          /* les boutons et les liens deviennent rouge Noël */
+    --sapin: #14532d;
+    --sapin-fonce: #0c3a1f;
+    --or: #d4a017;
+    --fond: #f7f4ee;
+    --bord: #e4dccd;
+}
+
+body { background: var(--fond); }
+
+/* En-tête vert sapin avec un léger motif de flocons */
+.entete {
+    position: relative;
+    background-color: var(--sapin);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M20 10v20M10 20h20M13 13l14 14M27 13L13 27'/%3E%3Cpath d='M60 50v16M52 58h16M54 52l12 12M66 52L54 64'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, var(--sapin) 0%, var(--sapin-fonce) 100%);
+    border-bottom: 3px solid var(--or);
+}
+.logo { font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; letter-spacing: .5px; }
+.logo::before {           /* petit sapin devant le nom */
+    content: "";
+    display: inline-block;
+    width: 22px; height: 24px;
+    margin-right: 8px;
+    vertical-align: -3px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M11 1l3 4h-2l4 5h-2l5 6H3l5-6H6l4-5H8z' fill='%2386efac'/%3E%3Crect x='9.5' y='16' width='3' height='4' fill='%23a16207'/%3E%3Ccircle cx='11' cy='1.5' r='1.5' fill='%23facc15'/%3E%3Ccircle cx='9' cy='9' r='1' fill='%23ef4444'/%3E%3Ccircle cx='13' cy='13' r='1' fill='%23facc15'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+nav a { padding: 4px 2px; border-bottom: 2px solid transparent; }
+nav a:hover { border-bottom-color: var(--or); }
+button.lien { border-color: var(--or); }
+
+/* Guirlande lumineuse sous l'en-tête */
+.guirlande {
+    height: 26px;
+    background:
+        radial-gradient(circle at 50% 70%, #ef4444 0 5px, transparent 6px) 0 0 / 120px 26px repeat-x,
+        radial-gradient(circle at 50% 70%, #facc15 0 5px, transparent 6px) 30px 0 / 120px 26px repeat-x,
+        radial-gradient(circle at 50% 70%, #22c55e 0 5px, transparent 6px) 60px 0 / 120px 26px repeat-x,
+        radial-gradient(circle at 50% 70%, #3b82f6 0 5px, transparent 6px) 90px 0 / 120px 26px repeat-x,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='26'%3E%3Cpath d='M0 11Q15 1 30 11' fill='none' stroke='%233f3f46' stroke-width='1.5'/%3E%3Crect x='-2' y='10' width='4' height='4' fill='%2352525b'/%3E%3Crect x='28' y='10' width='4' height='4' fill='%2352525b'/%3E%3C/svg%3E") 0 0 / 30px 26px repeat-x;
+    animation: scintille 1.6s ease-in-out infinite alternate;
+}
+@keyframes scintille {
+    from { filter: brightness(.75) saturate(.8); }
+    to   { filter: brightness(1.25) saturate(1.2) drop-shadow(0 0 4px rgba(250, 204, 21, .6)); }
+}
+
+/* Titres avec une branche de houx */
+h1 { font-family: Georgia, "Times New Roman", serif; color: var(--sapin); }
+h1::after {
+    content: "";
+    display: inline-block;
+    width: 34px; height: 22px;
+    margin-left: 10px;
+    vertical-align: middle;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Cpath d='M17 12C12 4 6 6 2 3c1 5 0 9 4 12 3 2 7 0 11-3z' fill='%2315803d'/%3E%3Cpath d='M17 12c5-8 11-6 15-9-1 5 0 9-4 12-3 2-7 0-11-3z' fill='%23166534'/%3E%3Ccircle cx='14' cy='15' r='3' fill='%23dc2626'/%3E%3Ccircle cx='20' cy='15' r='3' fill='%23dc2626'/%3E%3Ccircle cx='17' cy='18.5' r='3' fill='%23b91c1c'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+h2 { color: var(--sapin-fonce); }
+
+/* Cartes et tableaux façon papier cadeau : liseré rouge et or */
+.carte { border-top: 4px solid var(--bleu); box-shadow: 0 2px 8px rgba(20, 83, 45, .08); }
+.stat { border-top: 0; padding-right: 34px; background: linear-gradient(180deg, #fff 0%, #fffaf0 100%); position: relative; overflow: hidden; }
+.stat::before {          /* ruban de cadeau */
+    content: ""; position: absolute; inset: 0 18px 0 auto; width: 8px;
+    background: linear-gradient(180deg, var(--bleu), #e04f45);
+    opacity: .85;
+}
+.stat .valeur { color: var(--sapin); }
+th { background: #eef5ee; color: var(--sapin-fonce); }
+table { box-shadow: 0 1px 4px rgba(20, 83, 45, .06); }
+a { color: #9f1d17; }
+button:hover, .bouton:hover { background: var(--sapin); }
+.flash-succes { border-left: 4px solid var(--vert); }
+.flash-erreur { border-left: 4px solid var(--rouge); }
+.flash-alerte { border-left: 4px solid var(--orange); }
+.pied { color: var(--sapin); font-family: Georgia, serif; font-style: italic; }
+
+/* Page de connexion : carte au centre avec une bordure en sucre d'orge */
+.connexion { border-top: 0; border-image: repeating-linear-gradient(45deg, #b3261e 0 10px, #fff 10px 20px) 8; border-width: 8px; border-style: solid; }
+
+/* Neige qui tombe (deux couches de flocons à des vitesses différentes) */
+.neige, .neige::after {
+    position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 90px 120px, #fff 50%, transparent 51%),
+        radial-gradient(4px 4px at 160px 60px, rgba(255, 255, 255, .9) 50%, transparent 51%),
+        radial-gradient(2px 2px at 230px 180px, #fff 50%, transparent 51%),
+        radial-gradient(3px 3px at 300px 90px, rgba(255, 255, 255, .8) 50%, transparent 51%);
+    background-size: 320px 220px;
+    filter: drop-shadow(0 0 1px rgba(100, 116, 139, .6));
+    animation: neige 40s linear infinite;
+}
+.neige::after {
+    content: "";
+    background-size: 200px 160px;
+    opacity: .7;
+    animation-duration: 26s;
+}
+@keyframes neige {
+    from { background-position: 0 0; }
+    to   { background-position: 0 1760px; }   /* multiple des deux hauteurs de motif : la boucle ne saute pas */
+}
+
+/* Accessibilité : pas d'animation pour ceux qui l'ont désactivée dans leur système */
+@media (prefers-reduced-motion: reduce) {
+    .neige, .neige::after, .guirlande { animation: none; }
+}

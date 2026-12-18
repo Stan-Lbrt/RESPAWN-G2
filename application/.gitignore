@@ -1,0 +1,12 @@
+# config locale (mots de passe)
+config/config.php
+
+.idea/
+.vscode/
+*.log
+Thumbs.db
+.DS_Store
+
+# fichiers déposés par l'application (documents) : seulement sur le serveur
+stockage/documents/*
+!stockage/documents/.gitkeep
